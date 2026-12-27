@@ -43,9 +43,9 @@ for group, names in (("App", app_sources), ("Extension", extension_sources)):
         add("PBXFileReference", key, f'{{isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = {name}; sourceTree = "<group>"; }}')
         add("PBXBuildFile", f"{group}-build-{name}", f"{{isa = PBXBuildFile; fileRef = {ref(key)} /* {name} */; }}")
 
-for name in ["Info.plist", "Crosslane.entitlements"]:
+for name in ["Info.plist", "Crosslane.entitlements", "Crosslane.DeveloperID.entitlements"]:
     add("PBXFileReference", f"App-file-{name}", f'{{isa = PBXFileReference; lastKnownFileType = text; path = {name}; sourceTree = "<group>"; }}')
-for name in ["Info.plist", "CrosslaneProxy.entitlements"]:
+for name in ["Info.plist", "CrosslaneProxy.entitlements", "CrosslaneProxy.DeveloperID.entitlements"]:
     add("PBXFileReference", f"Extension-file-{name}", f'{{isa = PBXFileReference; lastKnownFileType = text; path = {name}; sourceTree = "<group>"; }}')
 add("PBXFileReference", "Package.swift", '{isa = PBXFileReference; lastKnownFileType = text.script.swift; path = Package.swift; sourceTree = "<group>"; }')
 
@@ -66,8 +66,8 @@ for target in ("App", "Extension"):
     add("PBXBuildFile", f"{target}-package-build", f"{{isa = PBXBuildFile; productRef = {product_dependency} /* CrosslaneCore */; }}")
 
 # Groups.
-app_children = ",\n".join(f"\t\t\t\t{ref('App-file-' + name)} /* {name} */" for name in app_sources + ["Info.plist", "Crosslane.entitlements"])
-extension_children = ",\n".join(f"\t\t\t\t{ref('Extension-file-' + name)} /* {name} */" for name in extension_sources + ["Info.plist", "CrosslaneProxy.entitlements"])
+app_children = ",\n".join(f"\t\t\t\t{ref('App-file-' + name)} /* {name} */" for name in app_sources + ["Info.plist", "Crosslane.entitlements", "Crosslane.DeveloperID.entitlements"])
+extension_children = ",\n".join(f"\t\t\t\t{ref('Extension-file-' + name)} /* {name} */" for name in extension_sources + ["Info.plist", "CrosslaneProxy.entitlements", "CrosslaneProxy.DeveloperID.entitlements"])
 framework_children = ",\n".join(f"\t\t\t\t{ref('framework-' + name)} /* {name}.framework */" for name in sorted(set(app_frameworks + extension_frameworks)))
 add("PBXGroup", "group-app", f"{{isa = PBXGroup; children = (\n{app_children},\n\t\t\t); path = App; sourceTree = \"<group>\"; }}")
 add("PBXGroup", "group-extension", f"{{isa = PBXGroup; children = (\n{extension_children},\n\t\t\t); path = Extension; sourceTree = \"<group>\"; }}")

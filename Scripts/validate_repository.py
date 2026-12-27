@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Dependency-free structural checks; these do not replace xcodebuild/XCTest."""
 from pathlib import Path
+import plistlib
 import re
 import subprocess
 import sys
@@ -130,6 +131,55 @@ def validate_object_types(text: str) -> None:
     flush()
 
 
+NETWORK_EXTENSION_KEY = "com.apple.developer.networking.networkextension"
+
+
+def read_plist(relative: str) -> dict | None:
+    path = ROOT / relative
+    try:
+        with path.open("rb") as file:
+            value = plistlib.load(file)
+    except Exception as error:
+        ERRORS.append(f"{relative}: invalid plist: {error}")
+        return None
+    check(isinstance(value, dict), f"{relative}: plist root must be a dictionary")
+    return value if isinstance(value, dict) else None
+
+
+def check_network_extension_values(relative: str, plist: dict, expected: list[str]) -> None:
+    actual = plist.get(NETWORK_EXTENSION_KEY)
+    check(actual == expected,
+          f"{relative}: {NETWORK_EXTENSION_KEY} must be {expected}, found {actual!r}")
+
+
+def validate_signing_declarations() -> None:
+    expected_values = {
+        # Apple Development and App Store profiles use standard NE values.
+        "App/Crosslane.entitlements": ["app-proxy-provider"],
+        "Extension/CrosslaneProxy.entitlements": ["app-proxy-provider"],
+        # Direct distribution uses Developer ID profiles and suffixed values.
+        "App/Crosslane.DeveloperID.entitlements": ["app-proxy-provider-systemextension"],
+        "Extension/CrosslaneProxy.DeveloperID.entitlements": ["app-proxy-provider-systemextension"],
+    }
+    paths = [*expected_values, "Extension/Info.plist"]
+    plists = {relative: read_plist(relative) for relative in paths}
+    for relative, expected in expected_values.items():
+        plist = plists[relative]
+        if plist is not None:
+            check_network_extension_values(relative, plist, expected)
+
+    app = plists["App/Crosslane.entitlements"]
+    if app is not None:
+        check(app.get("com.apple.developer.system-extension.install") is True,
+              "App/Crosslane.entitlements: container app must retain system-extension.install")
+    info = plists["Extension/Info.plist"]
+    if info is not None:
+        provider_classes = info.get("NetworkExtension", {}).get("NEProviderClasses")
+        check(provider_classes == {
+            "com.apple.networkextension.app-proxy": "$(PRODUCT_MODULE_NAME).ProxyProvider"
+        }, "Extension/Info.plist: NEProviderClasses must declare the App Proxy provider")
+
+
 def validate_project() -> None:
     path = ROOT / "Crosslane.xcodeproj" / "project.pbxproj"
     check(path.exists(), "Crosslane.xcodeproj/project.pbxproj is missing")
@@ -154,6 +204,13 @@ def validate_project() -> None:
         check(bundle_id in text, f"missing bundle ID {bundle_id}")
     check('dstPath = "$(SYSTEM_EXTENSIONS_FOLDER_PATH)"' in text and "dstSubfolderSpec = 16" in text,
           "system-extension embed phase is incomplete")
+    for relative in ("App/Crosslane.entitlements", "Extension/CrosslaneProxy.entitlements"):
+        check(text.count(f"CODE_SIGN_ENTITLEMENTS = {relative};") == 2,
+              f"project.pbxproj: Debug and Release must use the development entitlements {relative}")
+    for relative in ("App/Crosslane.DeveloperID.entitlements",
+                     "Extension/CrosslaneProxy.DeveloperID.entitlements"):
+        check(f"CODE_SIGN_ENTITLEMENTS = {relative}" not in text,
+              f"project.pbxproj: Developer ID template {relative} must not be mixed into development configurations")
 
 
 def main() -> int:
@@ -169,13 +226,14 @@ def main() -> int:
             if "/Tests/" not in str(path):
                 check(not re.search(r'"en[05]"', path.read_text()),
                       f"{path.relative_to(ROOT)} hard-codes an interface name")
+    validate_signing_declarations()
     validate_project()
     if ERRORS:
         print("Structural validation failed:", file=sys.stderr)
         for error in ERRORS:
             print(f" - {error}", file=sys.stderr)
         return 1
-    print("Structural validation passed (XML, Swift delimiters, project object types/build settings/references, source membership).")
+    print("Structural validation passed (XML/plists, Swift delimiters, project structure/references, source membership, signing declarations).")
     print("NOT run: Swift compilation, XCTest, codesigning, notarization, or on-Mac integration.")
     return 0
 

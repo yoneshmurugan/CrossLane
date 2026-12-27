@@ -65,7 +65,7 @@ do {
     interfaces.onUpdate = { links in scheduler.updateLinks(links) }
     interfaces.start()
 
-    let server = try SOCKS5Server(port: options.port, scheduler: scheduler)
+    let server = SOCKS5Server(port: options.port, scheduler: scheduler)
     try server.start()
     print("CrossLane SOCKS5 listening on 127.0.0.1:\(options.port)")
     print("Loopback only; stop with Ctrl-C.")

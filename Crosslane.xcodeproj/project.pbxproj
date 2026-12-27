@@ -65,8 +65,10 @@
 		F50B04BA5E7380B052996511 /* Extension-file-main.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = main.swift; sourceTree = "<group>"; };
 		DD78DBA428DF3945D4F7E7FA /* App-file-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text; path = Info.plist; sourceTree = "<group>"; };
 		0F5F7396EFA6B402026BAB60 /* App-file-Crosslane.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text; path = Crosslane.entitlements; sourceTree = "<group>"; };
+		3DA0A30EECF89E858D3F0F0D /* App-file-Crosslane.DeveloperID.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text; path = Crosslane.DeveloperID.entitlements; sourceTree = "<group>"; };
 		0BEE50CAA3EE4C3B2C08A4BC /* Extension-file-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text; path = Info.plist; sourceTree = "<group>"; };
 		791B2E50B96CAE64D4F37BD3 /* Extension-file-CrosslaneProxy.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text; path = CrosslaneProxy.entitlements; sourceTree = "<group>"; };
+		CC65564BA5C217DED1DFE21D /* Extension-file-CrosslaneProxy.DeveloperID.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text; path = CrosslaneProxy.DeveloperID.entitlements; sourceTree = "<group>"; };
 		3BB30001EE1EA827ACD26678 /* Package.swift */ = {isa = PBXFileReference; lastKnownFileType = text.script.swift; path = Package.swift; sourceTree = "<group>"; };
 		EB0479B114E97560F536B461 /* product-app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Crosslane.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		19A31C2EC1FC6E40ECFC39C3 /* product-proxy */ = {isa = PBXFileReference; explicitFileType = "wrapper.system-extension"; includeInIndex = 0; path = CrosslaneProxy.systemextension; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -114,6 +116,7 @@
 				A560CA32B94A42D3B371EF0E /* Views.swift */,
 				DD78DBA428DF3945D4F7E7FA /* Info.plist */,
 				0F5F7396EFA6B402026BAB60 /* Crosslane.entitlements */,
+				3DA0A30EECF89E858D3F0F0D /* Crosslane.DeveloperID.entitlements */,
 			); path = App; sourceTree = "<group>"; };
 		7D8295E1EF8248D80B962A93 /* group-extension */ = {isa = PBXGroup; children = (
 				9E0E96D918C8A64F5C9494CC /* FlowAdapters.swift */,
@@ -124,6 +127,7 @@
 				F50B04BA5E7380B052996511 /* main.swift */,
 				0BEE50CAA3EE4C3B2C08A4BC /* Info.plist */,
 				791B2E50B96CAE64D4F37BD3 /* CrosslaneProxy.entitlements */,
+				CC65564BA5C217DED1DFE21D /* CrosslaneProxy.DeveloperID.entitlements */,
 			); path = Extension; sourceTree = "<group>"; };
 		CE8D4625B0BDCE12DBB4E778 /* group-frameworks */ = {isa = PBXGroup; children = (
 				5290DCD3F224FFA48D470C5A /* AppKit.framework */,
