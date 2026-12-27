@@ -29,7 +29,7 @@ xcodebuild -project Crosslane.xcodeproj -scheme Crosslane \
   -configuration Debug -destination 'platform=macOS' build
 ```
 
-The first on-Mac **Phase 0.5 GO/NO-GO** gate is a clean Swift build and XCTest run, followed by verification that each detected BSD interface name resolves to the intended real `NWInterface`. Also test TCP and UDP exclusion bypass, exact-endpoint UDP replies, TCP half-close, stop/start cleanup, and extension approval before attempting throughput measurements. A resolver or exclusion failure is a NO-GO for balancing tests.
+The first on-Mac **Phase 0.5 GO/NO-GO** gate is a clean Swift build and XCTest run, followed by verification that each detected BSD interface name resolves to the intended real `NWInterface`. Also test TCP and UDP exclusion bypass, exact-endpoint UDP replies (including scoped IPv6 destinations), TCP half-close, stop/start cleanup, and extension approval before attempting throughput measurements. Transport preserves an IPv6 `%scope`, while policy host keys intentionally omit it. A resolver or exclusion failure is a NO-GO for balancing tests.
 
 For a signed run, open `Crosslane.xcodeproj` in Xcode, select your personal/team signing identity manually, and build the `Crosslane` scheme. The bundle IDs are `com.yonesh.crosslane` and `com.yonesh.crosslane.proxy`. Approve the system extension in System Settings when macOS requests it. Do not disable SIP or install a kernel extension.
 

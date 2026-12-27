@@ -4,6 +4,33 @@ import ServiceManagement
 import SwiftUI
 import CrosslaneCore
 
+/// Task handles are Sendable, but the mutable property that used to hold this
+/// one was MainActor-isolated and therefore unavailable to a plain deinit.
+/// This immutable box gives both the actor and deinit a synchronized access path.
+private final class PollTaskBox: @unchecked Sendable {
+    private let lock = NSLock()
+    private var task: Task<Void, Never>?
+
+    var current: Task<Void, Never>? {
+        lock.lock(); defer { lock.unlock() }
+        return task
+    }
+
+    func set(_ newTask: Task<Void, Never>?) {
+        lock.lock()
+        task = newTask
+        lock.unlock()
+    }
+
+    func cancel() {
+        lock.lock()
+        let oldTask = task
+        task = nil
+        lock.unlock()
+        oldTask?.cancel()
+    }
+}
+
 @MainActor
 final class AppModel: ObservableObject {
     @Published var config: Config
@@ -24,7 +51,7 @@ final class AppModel: ObservableObject {
     private let boostRunner = BoostTestRunner()
     private let notifier = LinkNotifier()
     private let defaults = UserDefaults.standard
-    private var pollTask: Task<Void, Never>?
+    private let pollTaskBox = PollTaskBox()
     private var previousLinkState: [String: Bool] = [:]
 
     init() {
@@ -39,7 +66,7 @@ final class AppModel: ObservableObject {
     }
 
     deinit {
-        pollTask?.cancel()
+        pollTaskBox.cancel()
     }
 
     var isConnected: Bool { status.state == .connected }
@@ -170,8 +197,8 @@ final class AppModel: ObservableObject {
     }
 
     func startPolling() {
-        guard pollTask == nil else { return }
-        pollTask = Task { [weak self] in
+        guard pollTaskBox.current == nil else { return }
+        let task = Task { [weak self] in
             while !Task.isCancelled {
                 if let model = self {
                     await model.refresh()
@@ -182,11 +209,11 @@ final class AppModel: ObservableObject {
                 guard self != nil else { return }
             }
         }
+        pollTaskBox.set(task)
     }
 
     func stopPolling() {
-        pollTask?.cancel()
-        pollTask = nil
+        pollTaskBox.cancel()
     }
 
     func refresh() async {

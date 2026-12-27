@@ -193,7 +193,9 @@ final class UDPFlowSession: @unchecked Sendable {
         guard let parts = FlowEndpoint.hostPort(endpoint) else {
             throw ConnectorError.invalidEndpoint
         }
-        let key = UDPRemoteKey(host: HostName.normalized(parts.host), port: parts.port)
+        // Scope distinguishes otherwise identical IPv6 destinations on
+        // different interfaces; policy host keys intentionally remain unscoped.
+        let key = UDPRemoteKey(host: HostName.transportNormalized(parts.host), port: parts.port)
 
         lock.lock()
         let existing = remotes[key]
@@ -206,7 +208,8 @@ final class UDPFlowSession: @unchecked Sendable {
         }
 
         let currentConfig = scheduler.currentConfig
-        let isInitialEndpoint = key.host == initialContext.endpoint.hostKey &&
+        let initialTransportHost = HostName.transportNormalized(initialContext.endpoint.host)
+        let isInitialEndpoint = key.host == initialTransportHost &&
             key.port == initialContext.endpoint.port
         let remoteContext = FlowContext(
             endpoint: Endpoint(
@@ -403,10 +406,22 @@ private final class UDPRemoteSession: @unchecked Sendable {
     }
 
     private func idleLoop() async {
+        // Scheduler initializers are nonthrowing, so do not assume every direct
+        // caller supplied a validated Config. In particular, UInt64(NaN) would
+        // trap; an invalid timeout fails this remote session closed instead.
+        guard idleTimeout.isFinite && idleTimeout > 0 else {
+            cancel()
+            return
+        }
         let interval = min(1, max(0.1, idleTimeout / 4))
+        let nanoseconds = interval * 1_000_000_000
+        guard nanoseconds.isFinite && nanoseconds > 0 && nanoseconds < Double(UInt64.max) else {
+            cancel()
+            return
+        }
         while !Task.isCancelled {
             do {
-                try await Task.sleep(nanoseconds: UInt64(interval * 1_000_000_000))
+                try await Task.sleep(nanoseconds: UInt64(nanoseconds))
             } catch { return }
             lock.lock()
             let idle = Date().timeIntervalSince(lastActivity) >= idleTimeout

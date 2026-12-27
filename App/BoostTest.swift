@@ -1,7 +1,7 @@
 import Foundation
 import CrosslaneCore
 
-struct BoostResult: Equatable {
+struct BoostResult: Equatable, Sendable {
     let preferWiFiMBps: Double
     let preferPhoneMBps: Double
     let balancedMBps: Double
@@ -16,7 +16,7 @@ struct BoostResult: Equatable {
     }
 }
 
-enum BoostTestError: LocalizedError {
+enum BoostTestError: LocalizedError, Sendable {
     case invalidConfiguration
     case dataCapExceeded
     case invalidResponse
@@ -155,7 +155,9 @@ actor BoostTestRunner {
             throw BoostTestError.invalidConfiguration
         }
         let box = MeasurementBox()
-        let start = Date()
+        // System uptime is monotonic; a wall-clock correction must not create a
+        // negative or inflated Boost measurement.
+        let start = ProcessInfo.processInfo.systemUptime
 
         try await withTimeout(seconds: timeout) {
             try await withThrowingTaskGroup(of: Void.self) { group in
@@ -187,9 +189,9 @@ actor BoostTestRunner {
             }
         }
 
-        let elapsed = Date().timeIntervalSince(start)
+        let elapsed = ProcessInfo.processInfo.systemUptime - start
         let total = box.bytes
-        guard total > 0, elapsed > 0 else { throw BoostTestError.noData }
+        guard total > 0, elapsed.isFinite && elapsed > 0 else { throw BoostTestError.noData }
         return Double(total) / elapsed
     }
 }

@@ -36,7 +36,7 @@ public struct Endpoint: Hashable, Codable, Sendable {
         family: AddressFamily = .any,
         transport: Transport = .tcp
     ) {
-        self.host = HostName.normalized(host)
+        self.host = HostName.transportNormalized(host)
         self.port = port
         self.family = family == .any ? HostName.family(of: host) : family
         self.transport = transport
@@ -46,6 +46,26 @@ public struct Endpoint: Hashable, Codable, Sendable {
 }
 
 public enum HostName {
+    /// Normalizes a destination for transport without discarding an IPv6
+    /// interface scope. The scope is deliberately excluded from `normalized`,
+    /// which is used for host keys, stickiness, and exclusion matching.
+    public static func transportNormalized(_ host: String) -> String {
+        var value = host.trimmingCharacters(in: .whitespacesAndNewlines)
+        if value.hasPrefix("[") && value.hasSuffix("]") {
+            value.removeFirst()
+            value.removeLast()
+        }
+        if value.count > 1 && value.hasSuffix(".") {
+            value.removeLast()
+        }
+        guard let percent = value.firstIndex(of: "%") else {
+            return value.lowercased()
+        }
+        let base = String(value[..<percent]).lowercased()
+        let scope = String(value[value.index(after: percent)...])
+        return base + "%" + scope
+    }
+
     public static func normalized(_ host: String) -> String {
         var value = host.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
         if value.hasPrefix("[") && value.hasSuffix("]") {

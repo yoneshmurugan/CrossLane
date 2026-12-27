@@ -58,6 +58,7 @@ final class SystemExtensionController: NSObject, OSSystemExtensionRequestDelegat
 
     func request(_ request: OSSystemExtensionRequest, didFinishWithResult result: OSSystemExtensionRequest.Result) {
         guard let kind = remove(request) else { return }
+        needsApproval = false
         switch result {
         case .completed:
             needsApproval = false
@@ -71,6 +72,7 @@ final class SystemExtensionController: NSObject, OSSystemExtensionRequestDelegat
 
     func request(_ request: OSSystemExtensionRequest, didFailWithError error: Error) {
         guard let kind = remove(request) else { return }
+        needsApproval = false
         status = "\(kind.name) failed: \(error.localizedDescription)"
     }
 

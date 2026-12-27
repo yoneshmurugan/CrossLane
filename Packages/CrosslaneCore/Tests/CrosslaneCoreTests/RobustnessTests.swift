@@ -67,6 +67,95 @@ final class RobustnessTests: XCTestCase {
                 maximumBytesPerSecond: Double.greatestFiniteMagnitude
             )
         )
+        // Do not round a sub-byte ceiling up and admit a false one-byte spike.
+        XCTAssertEqual(
+            CounterDelta.sampledDelta(
+                current: 0,
+                previous: 0,
+                width: .bits64,
+                elapsed: 0.001,
+                maximumBytesPerSecond: 0.1
+            ),
+            0
+        )
+        XCTAssertNil(
+            CounterDelta.sampledDelta(
+                current: 1,
+                previous: 0,
+                width: .bits64,
+                elapsed: 0.001,
+                maximumBytesPerSecond: 0.1
+            )
+        )
+    }
+
+    func testCounterSamplerRefreshesBaselineAfterResetAndDropout() {
+        let name = "en-test"
+        let start = Date(timeIntervalSince1970: 1_000)
+        var sampler = CounterSampler(maximumBytesPerSecond: 100)
+        func readings(_ received: UInt64, _ sent: UInt64) -> [String: CounterReading] {
+            [name: CounterReading(received: received, sent: sent, width: .bits32)]
+        }
+
+        var rates = sampler.sample(readings: readings(100, 200), activeNames: [name], now: start)
+        XCTAssertEqual(rates[name]?.downBps ?? -1, 0)
+        XCTAssertEqual(rates[name]?.upBps ?? -1, 0)
+
+        rates = sampler.sample(
+            readings: readings(110, 220),
+            activeNames: [name],
+            now: start.addingTimeInterval(1)
+        )
+        XCTAssertEqual(rates[name]?.downBps ?? -1, 10)
+        XCTAssertEqual(rates[name]?.upBps ?? -1, 20)
+
+        // A decrease is a reset/unknown interval, not a modular wrap. The next
+        // interval must use the new low baseline rather than the pre-reset one.
+        rates = sampler.sample(
+            readings: readings(5, 10),
+            activeNames: [name],
+            now: start.addingTimeInterval(2)
+        )
+        XCTAssertEqual(rates[name]?.downBps ?? -1, 0)
+        rates = sampler.sample(
+            readings: readings(15, 30),
+            activeNames: [name],
+            now: start.addingTimeInterval(3)
+        )
+        XCTAssertEqual(rates[name]?.downBps ?? -1, 10)
+        XCTAssertEqual(rates[name]?.upBps ?? -1, 20)
+
+        // A missing counter reading emits zero and forgets the baseline. The
+        // first reading after recovery is therefore also a zero baseline sample.
+        rates = sampler.sample(readings: [:], activeNames: [name], now: start.addingTimeInterval(4))
+        XCTAssertEqual(rates[name]?.downBps ?? -1, 0)
+        rates = sampler.sample(
+            readings: readings(20, 40),
+            activeNames: [name],
+            now: start.addingTimeInterval(5)
+        )
+        XCTAssertEqual(rates[name]?.downBps ?? -1, 0)
+        rates = sampler.sample(
+            readings: readings(30, 60),
+            activeNames: [name],
+            now: start.addingTimeInterval(6)
+        )
+        XCTAssertEqual(rates[name]?.downBps ?? -1, 10)
+        XCTAssertEqual(rates[name]?.upBps ?? -1, 20)
+    }
+
+    func testScopedIPv6IsPreservedForTransportButNotPolicyIdentity() {
+        let endpoint = Endpoint(host: "[FE80::1%en7]", port: 443)
+        XCTAssertEqual(endpoint.host, "fe80::1%en7")
+        XCTAssertEqual(endpoint.hostKey, "fe80::1")
+        XCTAssertEqual(endpoint.family, .ipv6)
+
+        let context = FlowContext(endpoint: endpoint)
+        XCTAssertEqual(context.hostKey, "fe80::1")
+        // Scope removal for policy must not make a link-local destination
+        // eligible for balancing.
+        XCTAssertTrue(ExclusionMatcher(config: testConfig()).shouldBypass(context))
+        XCTAssertEqual(HostName.transportNormalized(" Example.COM. "), "example.com")
     }
 
     func testPublicDNSStaysOnSystemPath() {

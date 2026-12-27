@@ -42,7 +42,8 @@ public struct NWConnector: Connector {
     }
 
     fileprivate func makeConnection(endpoint: Endpoint, interface: NWInterface?) throws -> any ByteStream {
-        guard let port = NWEndpoint.Port(rawValue: endpoint.port) else {
+        guard !endpoint.host.isEmpty, endpoint.port > 0,
+              let port = NWEndpoint.Port(rawValue: endpoint.port) else {
             throw ConnectorError.invalidEndpoint
         }
         let parameters: NWParameters
@@ -54,10 +55,18 @@ public struct NWConnector: Connector {
         // Do not recursively inherit a system HTTP proxy/PAC configuration.
         parameters.preferNoProxies = true
 
-        let remote = NWEndpoint.hostPort(
-            host: NWEndpoint.Host(endpoint.host),
-            port: port
-        )
+        // Use the failable numeric initializers rather than asking the
+        // nonfailable Host string initializer to guess. In particular, an
+        // IPv6Address retains its parsed interface scope for link-local flows.
+        let host: NWEndpoint.Host
+        if let ipv4 = IPv4Address(endpoint.host) {
+            host = .ipv4(ipv4)
+        } else if let ipv6 = IPv6Address(endpoint.host) {
+            host = .ipv6(ipv6)
+        } else {
+            host = .name(endpoint.host, nil)
+        }
+        let remote = NWEndpoint.hostPort(host: host, port: port)
         let connection = NWConnection(to: remote, using: parameters)
         return NWConnectionAdapter(
             connection: connection,
@@ -75,8 +84,9 @@ public struct NWDirectConnector: Connector {
     }
 }
 
-/// Callback-to-async adapter for NWConnection.  Each operation has at most one
-/// continuation, matching the pump's backpressure contract.
+/// Callback-to-async adapter for NWConnection. Start/read/write each have at
+/// most one continuation, matching the pump's backpressure contract. Concurrent
+/// closeWrite callers share one FIN and are all released at the same terminal event.
 public final class NWConnectionAdapter: ByteStream, @unchecked Sendable {
     private let connection: NWConnection
     private let datagram: Bool
@@ -85,7 +95,8 @@ public final class NWConnectionAdapter: ByteStream, @unchecked Sendable {
     private var startContinuation: CheckedContinuation<Void, Error>?
     private var receiveContinuation: CheckedContinuation<Data?, Error>?
     private var sendContinuation: CheckedContinuation<Void, Error>?
-    private var closeWriteContinuation: CheckedContinuation<Void, Never>?
+    private var closeWriteContinuations: [CheckedContinuation<Void, Never>] = []
+    private var closeWriteFinished = false
     private var startCalled = false
     private var ready = false
     private var cancelled = false
@@ -258,13 +269,21 @@ public final class NWConnectionAdapter: ByteStream, @unchecked Sendable {
                     if shouldCancel { cancelNow() }
                     return
                 }
-                if terminalError != nil || datagram || writeClosed {
+                if terminalError != nil || datagram || closeWriteFinished {
                     lock.unlock()
                     continuation.resume()
                     return
                 }
+                if writeClosed {
+                    // A concurrent caller must wait for the same FIN too.  It
+                    // must not return early and let session teardown cancel the
+                    // connection while the first caller is still waiting.
+                    closeWriteContinuations.append(continuation)
+                    lock.unlock()
+                    return
+                }
                 writeClosed = true
-                closeWriteContinuation = continuation
+                closeWriteContinuations.append(continuation)
                 lock.unlock()
 
                 // Do not let the session's final cancel race a queued FIN.
@@ -377,10 +396,11 @@ public final class NWConnectionAdapter: ByteStream, @unchecked Sendable {
 
     private func closeWriteCompleted() {
         lock.lock()
-        let continuation = closeWriteContinuation
-        closeWriteContinuation = nil
+        let continuations = closeWriteContinuations
+        closeWriteContinuations.removeAll()
+        closeWriteFinished = true
         lock.unlock()
-        continuation?.resume()
+        continuations.forEach { $0.resume() }
     }
 
     private func sendCompleted(error: NWError?) {
@@ -401,16 +421,17 @@ public final class NWConnectionAdapter: ByteStream, @unchecked Sendable {
         let start = startContinuation
         let receive = receiveContinuation
         let send = sendContinuation
-        let closeWrite = closeWriteContinuation
+        let closeWrite = closeWriteContinuations
         startContinuation = nil
         receiveContinuation = nil
         sendContinuation = nil
-        closeWriteContinuation = nil
+        closeWriteContinuations.removeAll()
+        closeWriteFinished = true
         lock.unlock()
         start?.resume(throwing: error)
         receive?.resume(throwing: error)
         send?.resume(throwing: error)
-        closeWrite?.resume()
+        closeWrite.forEach { $0.resume() }
     }
 
     private func recheckCancellation() {
@@ -433,17 +454,18 @@ public final class NWConnectionAdapter: ByteStream, @unchecked Sendable {
         let start = startContinuation
         let receive = receiveContinuation
         let send = sendContinuation
-        let closeWrite = closeWriteContinuation
+        let closeWrite = closeWriteContinuations
         startContinuation = nil
         receiveContinuation = nil
         sendContinuation = nil
-        closeWriteContinuation = nil
+        closeWriteContinuations.removeAll()
+        closeWriteFinished = true
         lock.unlock()
 
         start?.resume(throwing: ConnectorError.cancelled)
         receive?.resume(throwing: ConnectorError.cancelled)
         send?.resume(throwing: ConnectorError.cancelled)
-        closeWrite?.resume()
+        closeWrite.forEach { $0.resume() }
         connection.cancel()
     }
 }

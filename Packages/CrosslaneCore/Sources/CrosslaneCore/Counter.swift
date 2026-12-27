@@ -1,8 +1,98 @@
 import Foundation
 
-public enum CounterWidth: Sendable {
+public enum CounterWidth: Equatable, Sendable {
     case bits32
     case bits64
+}
+
+public struct CounterReading: Equatable, Sendable {
+    public let received: UInt64
+    public let sent: UInt64
+    public let width: CounterWidth
+
+    public init(received: UInt64, sent: UInt64, width: CounterWidth) {
+        self.received = received
+        self.sent = sent
+        self.width = width
+    }
+}
+
+public struct CounterRate: Equatable, Sendable {
+    public let downBps: Double
+    public let upBps: Double
+
+    public init(downBps: Double, upBps: Double) {
+        self.downBps = downBps
+        self.upBps = upBps
+    }
+}
+
+/// Value-type baseline machinery for interface counters.  The caller serializes
+/// access when sharing an instance; keeping the policy here lets XCTest cover
+/// reset, dropout, and clock behavior without requiring Darwin's getifaddrs.
+public struct CounterSampler {
+    private struct Baseline {
+        let reading: CounterReading
+        let date: Date
+    }
+
+    private var previous: [String: Baseline] = [:]
+    private let maximumBytesPerSecond: Double
+
+    public init(maximumBytesPerSecond: Double = 1_000_000_000_000) {
+        self.maximumBytesPerSecond = maximumBytesPerSecond
+    }
+
+    /// Returns one rate per active, nonempty interface name.  A missing reading
+    /// is an explicit zero sample and drops its baseline, so a later reading
+    /// cannot inherit counters from before a dropout.  Decreases, invalid
+    /// clocks, width changes, and implausible jumps also produce zero and store
+    /// a fresh baseline rather than guessing that a reset was a wrap.
+    public mutating func sample(
+        readings: [String: CounterReading],
+        activeNames: Set<String>,
+        now: Date
+    ) -> [String: CounterRate] {
+        var result: [String: CounterRate] = [:]
+        for name in activeNames.filter({ !$0.isEmpty }).sorted() {
+            guard let current = readings[name] else {
+                previous.removeValue(forKey: name)
+                result[name] = CounterRate(downBps: 0, upBps: 0)
+                continue
+            }
+
+            let old = previous[name]
+            let elapsed = old.map { now.timeIntervalSince($0.date) } ?? 0
+            let down = old.flatMap { baseline in
+                guard baseline.reading.width == current.width else { return nil }
+                return CounterDelta.sampledDelta(
+                    current: current.received,
+                    previous: baseline.reading.received,
+                    width: current.width,
+                    elapsed: elapsed,
+                    maximumBytesPerSecond: maximumBytesPerSecond
+                )
+            } ?? 0
+            let up = old.flatMap { baseline in
+                guard baseline.reading.width == current.width else { return nil }
+                return CounterDelta.sampledDelta(
+                    current: current.sent,
+                    previous: baseline.reading.sent,
+                    width: current.width,
+                    elapsed: elapsed,
+                    maximumBytesPerSecond: maximumBytesPerSecond
+                )
+            } ?? 0
+            let divisor = elapsed.isFinite && elapsed > 0 ? elapsed : 1
+            result[name] = CounterRate(
+                downBps: Double(down) / divisor,
+                upBps: Double(up) / divisor
+            )
+            previous[name] = Baseline(reading: current, date: now)
+        }
+        previous = previous.filter { activeNames.contains($0.key) && !$0.key.isEmpty }
+        return result
+    }
 }
 
 public enum CounterDelta {
@@ -26,7 +116,9 @@ public enum CounterDelta {
             current: current,
             previous: previous,
             width: width,
-            maximumPlausible: UInt64(max(1, ceiling))
+            // Truncation is intentional: an integer delta may not exceed the
+            // real-valued ceiling, including when that ceiling is below one.
+            maximumPlausible: UInt64(ceiling)
         )
     }
 
