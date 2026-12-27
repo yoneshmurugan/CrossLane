@@ -80,7 +80,7 @@ final class SystemExtensionController: NSObject, OSSystemExtensionRequestDelegat
         _ request: OSSystemExtensionRequest,
         actionForReplacingExtension existing: OSSystemExtensionProperties,
         withExtension ext: OSSystemExtensionProperties
-    ) -> OSSystemExtensionRequest.RequestAction {
+    ) -> OSSystemExtensionRequest.ReplacementAction {
         .replace
     }
 
