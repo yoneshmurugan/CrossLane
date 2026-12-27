@@ -314,7 +314,7 @@ private final class UDPRemoteSession: @unchecked Sendable {
     private let idleTimeout: TimeInterval
     private let onFinish: (UDPRemoteKey, UDPRemoteSession) -> Void
     private let lock = NSLock()
-    private var lastActivity = Date()
+    private var idleTracker = MonotonicIdleTracker()
     private var receiveTask: Task<Void, Never>?
     private var idleTask: Task<Void, Never>?
     private var writeContinuation: CheckedContinuation<Void, Error>?
@@ -363,7 +363,7 @@ private final class UDPRemoteSession: @unchecked Sendable {
             lock.unlock()
             throw ConnectorError.cancelled
         }
-        lastActivity = Date()
+        idleTracker.touch()
         lock.unlock()
         try await stream.write(packet)
         touch()
@@ -424,7 +424,7 @@ private final class UDPRemoteSession: @unchecked Sendable {
                 try await Task.sleep(nanoseconds: UInt64(nanoseconds))
             } catch { return }
             lock.lock()
-            let idle = Date().timeIntervalSince(lastActivity) >= idleTimeout
+            let idle = idleTracker.isIdle(timeout: idleTimeout)
             lock.unlock()
             if idle {
                 cancel()
@@ -484,7 +484,7 @@ private final class UDPRemoteSession: @unchecked Sendable {
 
     private func touch() {
         lock.lock()
-        if !finished { lastActivity = Date() }
+        if !finished { idleTracker.touch() }
         lock.unlock()
     }
 }

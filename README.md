@@ -4,11 +4,26 @@ CrossLane is a native Swift/SwiftUI macOS menu-bar app and `NETransparentProxyPr
 
 ## Current verification status
 
-**This is an in-progress source scaffold, not yet a signed or runtime-validated release.** Local Linux project generation, structural and diff checks, Swift grammar parsing, and independent Xcode-project parsing do not type-check Swift. A user-reported Mac run at commit `013f164` on 2026-12-27 did complete `swift test` with **45 tests and 0 failures**. That run still reported an unnecessary-`try` warning and automatic-signing entitlement mismatches for both bundle IDs. The latest edits remove that warning and separate development from Developer ID entitlements; they still need a fresh Mac build and signing run. A later unsigned Xcode build compiled `CrosslaneCore`, `CrosslaneProxy`, and `BoostTest.swift`, then stopped at `SystemExtensionController.swift:83` because the replacement delegate used `RequestAction` instead of Apple's `ReplacementAction`; that signature correction awaits a fresh Mac build.
+**This is in-progress source, not yet a signed or runtime-validated release.** A user-reported unsigned Debug build at commit `ce1af23` compiled the corrected replacement delegate and Boost accounting, linked the app, core library, and proxy, embedded the system extension, completed validation/Launch Services registration, and ended in `** BUILD SUCCEEDED **`. That is compilation evidence for `ce1af23` only; it is not evidence of signing, activation, interface binding, proxy runtime behavior, or performance.
 
-Extension activation, real interface binding, exclusion bypass, TCP/UDP proxy lifecycle, throughput, resource use, sleep/wake behavior, Developer ID signing, and notarization remain unverified.
+The most recent reported Mac `swift test` run remains the older `013f164` run: **45 tests, 0 failures**. Since `ce1af23`, the source has added monotonic TCP/UDP idle tracking, bounded exactly-once app/provider callback handling, an interface-resolution diagnostic, regression tests, and removal of the unnecessary-`try` notification warning. These newer edits have passed Linux generator, structural, diff, text-hygiene, independent Xcode-project, and Swift grammar checks. Those checks do not type-check Swift; the new edits still need a fresh Mac `swift test` and Xcode build before any new test count or warning-free build is claimed.
 
-The deployment minimum is **macOS 15.0**, required by the migrated Network Extension UDP flow APIs. The target verification machine is macOS 27.3 GoldenGate; neither that target nor the macOS 15 minimum has been runtime-validated.
+Extension activation, real interface binding, exclusion bypass, TCP/UDP proxy lifecycle, throughput, resource use, sleep/wake behavior, Developer ID signing, and notarization remain unverified. Provider settings callbacks also still depend on NetworkExtension invoking their handlers; a framework callback stall during start/stop remains a runtime test item.
+
+The deployment minimum is **macOS 15.0**, required by the migrated Network Extension UDP flow APIs. The reported build used Xcode `27C47`, macOS SDK `27.3`, and target `arm64-apple-macos15.0`; neither that environment nor the macOS 15 minimum has completed runtime validation.
+
+## Acceptance checklist
+
+Only the first item has observed build evidence. Keep the rest unchecked until the corresponding on-Mac result is recorded:
+
+- [x] Unsigned app/extension compilation and embedding at `ce1af23`.
+- [ ] Fresh `swift test` and signed Xcode build for the current source, with extension approval and activation.
+- [ ] BSD-name to `NWInterface` resolution for each detected active Wi-Fi/tether link, followed by real outbound binding.
+- [ ] TCP and UDP exclusion bypass, exact-endpoint UDP replies (including scoped IPv6), TCP half-close, and repeated stop/start cleanup.
+- [ ] Per-flow behavior: one flow remains on one link while independent flows may use different links and observe different public IPs; no per-packet bonding or VPS is introduced.
+- [ ] Repeated controlled throughput measurements, including whether the historical 1.8× target is met. Boost Test alone is not acceptance evidence.
+- [ ] A 12-hour soak with RAM/CPU measurements, link unplug/replug, and sleep/wake recovery. No resource or soak result has yet been observed.
+- [ ] Developer ID signing with matching profiles/entitlements, followed by notarization and a launch test of the notarized build.
 
 ## Project layout
 
@@ -27,11 +42,14 @@ cd /path/to/CrossLane
 python3 Scripts/generate_xcode_project.py
 python3 Scripts/validate_repository.py
 swift test
+swift run crosslane-socks --check-interfaces
 xcodebuild -project Crosslane.xcodeproj -scheme Crosslane \
   -configuration Debug -destination 'platform=macOS' build
 ```
 
-The first on-Mac **Phase 0.5 GO/NO-GO** gate is a clean Swift build and XCTest run, followed by verification that each detected BSD interface name resolves to the intended real `NWInterface`. Also test TCP and UDP exclusion bypass, exact-endpoint UDP replies (including scoped IPv6 destinations), TCP half-close, stop/start cleanup, and extension approval before attempting throughput measurements. Transport preserves an IPv6 `%scope`, while policy host keys intentionally omit it. A resolver or exclusion failure is a NO-GO for balancing tests.
+The first on-Mac **Phase 0.5 GO/NO-GO** gate is a clean Swift build and XCTest run, followed by verification that each detected BSD interface name resolves to the intended real `NWInterface`. `swift run crosslane-socks --check-interfaces` exercises the same `NWInterfaceResolver` used by `NWConnector`; it sends no traffic and exits with status 2 if a detected active link is unresolved. If it reports no active link, connect Wi-Fi/the phone and rerun rather than treating that as a passing two-link test. Also test TCP and UDP exclusion bypass, exact-endpoint UDP replies (including scoped IPv6 destinations), TCP half-close, stop/start cleanup, and extension approval before attempting throughput measurements. Transport preserves an IPv6 `%scope`, while policy host keys intentionally omit it. A resolver or exclusion failure is a NO-GO for balancing tests.
+
+Run the signed `xcodebuild` command after selecting the development team for both targets as described below. For a compile-only gate, signing may be disabled explicitly, but that result must not be reported as a signed build.
 
 For a development-signed run, open `Crosslane.xcodeproj` in Xcode, select your team for **both** targets, use Apple Development with automatically managed signing, and build the `Crosslane` scheme. The bundle IDs are `com.yonesh.crosslane` and `com.yonesh.crosslane.proxy`. The active `App/Crosslane.entitlements` and `Extension/CrosslaneProxy.entitlements` files intentionally use `app-proxy-provider` without a suffix, matching `Mac Team Provisioning Profile` development profiles. Both App IDs need the Network Extensions capability; if a profile does not contain it, enable that capability for each App ID and let Xcode regenerate the profiles. Do not remove the entitlement to make signing pass.
 

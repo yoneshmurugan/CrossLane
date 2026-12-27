@@ -40,10 +40,10 @@ public struct Pump: Sendable {
     }
 
     private actor Activity {
-        var lastTouch = Date()
-        func touch() { lastTouch = Date() }
+        var idle = MonotonicIdleTracker()
+        func touch() { idle.touch() }
         func isIdle(timeout: TimeInterval) -> Bool {
-            Date().timeIntervalSince(lastTouch) >= timeout
+            idle.isIdle(timeout: timeout)
         }
     }
 

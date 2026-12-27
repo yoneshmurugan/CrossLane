@@ -248,6 +248,32 @@ final class RobustnessTests: XCTestCase {
         XCTAssertTrue(observedCancellation.read())
     }
 
+    func testMonotonicElapsedUsesDurationAndRejectsBackwardsTime() {
+        let start = MonotonicClock.now
+        let later = start.advanced(by: .milliseconds(25))
+        XCTAssertEqual(MonotonicClock.elapsed(since: start, to: later), 0.025, accuracy: 0.000_001)
+        XCTAssertEqual(MonotonicClock.elapsed(since: later, to: start), 0)
+        XCTAssertEqual(MonotonicClock.elapsed(since: start, to: start), 0)
+    }
+
+    func testMonotonicIdleTrackerBoundariesAndBackwardsTimestamps() {
+        let start = MonotonicClock.now
+        var tracker = MonotonicIdleTracker(now: start)
+        XCTAssertFalse(tracker.isIdle(timeout: 1, now: start.advanced(by: .milliseconds(999))))
+        XCTAssertTrue(tracker.isIdle(timeout: 1, now: start.advanced(by: .seconds(1))))
+
+        let touched = start.advanced(by: .seconds(2))
+        tracker.touch(now: touched)
+        tracker.touch(now: start) // Must not erase the newer activity.
+        XCTAssertFalse(tracker.isIdle(timeout: 1, now: touched))
+        XCTAssertTrue(tracker.isIdle(timeout: 1, now: touched.advanced(by: .seconds(1))))
+
+        let future = MonotonicIdleTracker(now: touched)
+        XCTAssertFalse(future.isIdle(timeout: 1, now: start))
+        XCTAssertFalse(future.isIdle(timeout: 0, now: touched.advanced(by: .seconds(10))))
+        XCTAssertFalse(future.isIdle(timeout: .nan, now: touched.advanced(by: .seconds(10))))
+    }
+
     func testInvalidTimeoutsAreRejected() async {
         for value in [0.0, -1.0, Double.infinity, 3_601.0] {
             do {

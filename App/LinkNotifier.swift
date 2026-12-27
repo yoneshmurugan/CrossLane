@@ -20,6 +20,6 @@ final class LinkNotifier: @unchecked Sendable {
             content: content,
             trigger: nil
         )
-        try? center.add(request)
+        center.add(request)
     }
 }

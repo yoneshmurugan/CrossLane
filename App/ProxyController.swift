@@ -6,13 +6,26 @@ enum ProxyControllerError: LocalizedError {
     case notConfigured
     case invalidResponse
     case provider(String)
+    case timeout
 
     var errorDescription: String? {
         switch self {
         case .notConfigured: return "CrossLane has not been configured yet."
         case .invalidResponse: return "The proxy extension returned an invalid response."
         case .provider(let message): return message
+        case .timeout: return "The proxy extension did not respond before the timeout."
         }
+    }
+}
+
+private func awaitProvider<Value>(
+    timeout: TimeInterval = 10,
+    registration: @escaping @Sendable (@escaping @Sendable (Result<Value, Error>) -> Void) throws -> Void
+) async throws -> Value {
+    do {
+        return try await withCallbackTimeout(seconds: timeout, registration: registration)
+    } catch ConnectorError.timeout {
+        throw ProxyControllerError.timeout
     }
 }
 
@@ -60,14 +73,10 @@ actor ProxyController {
             throw ProxyControllerError.notConfigured
         }
         let data = try IPCCodec.encode(request)
-        let responseData = try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Data, Error>) in
-            do {
-                try session.sendProviderMessage(data) { response in
-                    if let response { continuation.resume(returning: response) }
-                    else { continuation.resume(throwing: ProxyControllerError.invalidResponse) }
-                }
-            } catch {
-                continuation.resume(throwing: error)
+        let responseData: Data = try await awaitProvider(timeout: 5) { completion in
+            try session.sendProviderMessage(data) { response in
+                if let response { completion(.success(response)) }
+                else { completion(.failure(ProxyControllerError.invalidResponse)) }
             }
         }
         let response = try IPCCodec.decodeResponse(responseData)
@@ -78,10 +87,10 @@ actor ProxyController {
     func removeConfiguration() async throws {
         guard let manager else { throw ProxyControllerError.notConfigured }
         manager.connection.stopVPNTunnel()
-        try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, Error>) in
+        _ = try await awaitProvider { (completion: @Sendable (Result<Void, Error>) -> Void) in
             manager.removeFromPreferences { error in
-                if let error { continuation.resume(throwing: error) }
-                else { continuation.resume() }
+                if let error { completion(.failure(error)) }
+                else { completion(.success(Void())) }
             }
         }
         self.manager = nil
@@ -89,10 +98,10 @@ actor ProxyController {
 
     private func loadManager() async throws -> NETransparentProxyManager {
         if let manager { return manager }
-        let managers = try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<[NETransparentProxyManager], Error>) in
+        let managers: [NETransparentProxyManager] = try await awaitProvider { completion in
             NETransparentProxyManager.loadAllFromPreferences { managers, error in
-                if let error { continuation.resume(throwing: error) }
-                else { continuation.resume(returning: managers ?? []) }
+                if let error { completion(.failure(error)) }
+                else { completion(.success(managers ?? [])) }
             }
         }
         let existing = managers.first { manager in
@@ -113,19 +122,19 @@ actor ProxyController {
         manager.protocolConfiguration = tunnel
         manager.localizedDescription = "CrossLane"
         manager.isEnabled = true
-        try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, Error>) in
+        _ = try await awaitProvider { (completion: @Sendable (Result<Void, Error>) -> Void) in
             manager.saveToPreferences { error in
-                if let error { continuation.resume(throwing: error) }
-                else { continuation.resume() }
+                if let error { completion(.failure(error)) }
+                else { completion(.success(Void())) }
             }
         }
     }
 
     private func load(_ manager: NETransparentProxyManager) async throws {
-        try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, Error>) in
+        _ = try await awaitProvider { (completion: @Sendable (Result<Void, Error>) -> Void) in
             manager.loadFromPreferences { error in
-                if let error { continuation.resume(throwing: error) }
-                else { continuation.resume() }
+                if let error { completion(.failure(error)) }
+                else { completion(.success(Void())) }
             }
         }
     }
