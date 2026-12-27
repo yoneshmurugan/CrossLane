@@ -107,8 +107,14 @@ def settings(direct: dict[str, str], name: str) -> str:
     items = []
     for key, value in sorted(direct.items()):
         items.append(f"\t\t\t\t{key} = {value};")
-    items.append(f"\t\t\t\tname = {name};")
-    return "{isa = XCBuildConfiguration;\n" + "\n".join(items) + "\n\t\t\t}"
+    return (
+        "{isa = XCBuildConfiguration;\n"
+        "\t\t\tbuildSettings = {\n"
+        + "\n".join(items)
+        + "\n\t\t\t};\n"
+        + f"\t\t\tname = {name};\n"
+        + "\t\t}"
+    )
 
 for configuration in ("Debug", "Release"):
     debug = configuration == "Debug"

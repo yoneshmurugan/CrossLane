@@ -363,8 +363,8 @@ final class ProxyProvider: NETransparentProxyProvider, NEAppProxyUDPFlowHandling
         stateLock.lock()
         if !preservingStopRequest || runState != .stopping { runState = .off }
         lastError = nil
-        let tcp = tcpSessions.values
-        let udp = udpSessions.values
+        let tcp = Array(tcpSessions.values)
+        let udp = Array(udpSessions.values)
         tcpSessions.removeAll()
         udpSessions.removeAll()
         stateLock.unlock()

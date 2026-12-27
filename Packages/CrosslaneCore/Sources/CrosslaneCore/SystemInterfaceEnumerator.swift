@@ -55,8 +55,10 @@ extension SystemInterfaceEnumerator {
                 switch Int32(address.pointee.sa_family) {
                 case AF_INET:
                     let socketAddress = address.withMemoryRebound(to: sockaddr_in.self, capacity: 1) { $0.pointee }
-                    if let text = ipString(family: AF_INET, address: &socketAddress.sin_addr),
-                       let ip = IPAddress(text) {
+                    let text = withUnsafePointer(to: socketAddress.sin_addr) { pointer in
+                        ipString(family: AF_INET, address: pointer)
+                    }
+                    if let text, let ip = IPAddress(text) {
                         // Private IPv4 addresses are valid tether/LAN addresses;
                         // only loopback and link-local do not prove Internet use.
                         if !ip.matches(cidr: "127.0.0.0/8") && !ip.matches(cidr: "169.254.0.0/16") {
@@ -65,8 +67,10 @@ extension SystemInterfaceEnumerator {
                     }
                 case AF_INET6:
                     let socketAddress = address.withMemoryRebound(to: sockaddr_in6.self, capacity: 1) { $0.pointee }
-                    if let text = ipString(family: AF_INET6, address: &socketAddress.sin6_addr),
-                       let ip = IPAddress(text) {
+                    let text = withUnsafePointer(to: socketAddress.sin6_addr) { pointer in
+                        ipString(family: AF_INET6, address: pointer)
+                    }
+                    if let text, let ip = IPAddress(text) {
                         // Link-local IPv6 is not sufficient for an Internet flow.
                         if !ip.matches(cidr: "::1/128") && !ip.matches(cidr: "fe80::/10") &&
                             !ip.matches(cidr: "::/128") {

@@ -63,7 +63,8 @@ public struct ThroughputEstimator: Equatable, Sendable {
         if instant > 0 {
             samples.append(Sample(date: now, bytesPerSecond: instant))
         }
-        samples.removeAll { now.timeIntervalSince($0.date) > capacityWindow }
+        let window = capacityWindow
+        samples.removeAll { now.timeIntervalSince($0.date) > window }
         let observed = samples.map(\.bytesPerSecond).sorted()
         if let percentile = Self.percentile(observed, 0.95) {
             // Capacity should not collapse merely because the link is idle.

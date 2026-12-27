@@ -76,7 +76,7 @@ public final class SOCKS5Server: @unchecked Sendable {
         listener?.cancel()
         listener = nil
         lock.lock()
-        let current = sessions.values
+        let current = Array(sessions.values)
         sessions.removeAll()
         lock.unlock()
         current.forEach { $0.cancel() }

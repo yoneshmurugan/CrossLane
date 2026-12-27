@@ -251,6 +251,7 @@
 
 /* Begin XCBuildConfiguration section */
 		33FE88D11120310098EF0B8C /* project-Debug */ = {isa = XCBuildConfiguration;
+			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				CLANG_ENABLE_MODULES = YES;
 				CLANG_ENABLE_OBJC_ARC = YES;
@@ -265,9 +266,11 @@
 				SWIFT_OPTIMIZATION_LEVEL = -Onone;
 				SWIFT_STRICT_CONCURRENCY = minimal;
 				SWIFT_VERSION = 5.0;
-				name = Debug;
 			};
+			name = Debug;
+		};
 		0CB4D5C844710B8A0C9A1727 /* App-Debug */ = {isa = XCBuildConfiguration;
+			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				CLANG_ENABLE_MODULES = YES;
 				CLANG_ENABLE_OBJC_ARC = YES;
@@ -289,9 +292,11 @@
 				SUPPORTED_PLATFORMS = macosx;
 				SWIFT_STRICT_CONCURRENCY = minimal;
 				SWIFT_VERSION = 5.0;
-				name = Debug;
 			};
+			name = Debug;
+		};
 		BF38FDFE903DFC8970A2FDFF /* Extension-Debug */ = {isa = XCBuildConfiguration;
+			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				CLANG_ENABLE_MODULES = YES;
 				CLANG_ENABLE_OBJC_ARC = YES;
@@ -314,9 +319,11 @@
 				SUPPORTED_PLATFORMS = macosx;
 				SWIFT_STRICT_CONCURRENCY = minimal;
 				SWIFT_VERSION = 5.0;
-				name = Debug;
 			};
+			name = Debug;
+		};
 		7D7DD98AEFFAD032EBD3C2A6 /* project-Release */ = {isa = XCBuildConfiguration;
+			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				CLANG_ENABLE_MODULES = YES;
 				CLANG_ENABLE_OBJC_ARC = YES;
@@ -330,9 +337,11 @@
 				SWIFT_OPTIMIZATION_LEVEL = -O;
 				SWIFT_STRICT_CONCURRENCY = minimal;
 				SWIFT_VERSION = 5.0;
-				name = Release;
 			};
+			name = Release;
+		};
 		9B48C997093B65A45C171A11 /* App-Release */ = {isa = XCBuildConfiguration;
+			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				CLANG_ENABLE_MODULES = YES;
 				CLANG_ENABLE_OBJC_ARC = YES;
@@ -354,9 +363,11 @@
 				SUPPORTED_PLATFORMS = macosx;
 				SWIFT_STRICT_CONCURRENCY = minimal;
 				SWIFT_VERSION = 5.0;
-				name = Release;
 			};
+			name = Release;
+		};
 		A6CFEA88A95E20D4B0E52DBC /* Extension-Release */ = {isa = XCBuildConfiguration;
+			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				CLANG_ENABLE_MODULES = YES;
 				CLANG_ENABLE_OBJC_ARC = YES;
@@ -379,8 +390,9 @@
 				SUPPORTED_PLATFORMS = macosx;
 				SWIFT_STRICT_CONCURRENCY = minimal;
 				SWIFT_VERSION = 5.0;
-				name = Release;
 			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */

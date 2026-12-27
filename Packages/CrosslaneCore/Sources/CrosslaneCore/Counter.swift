@@ -63,7 +63,7 @@ public struct CounterSampler {
 
             let old = previous[name]
             let elapsed = old.map { now.timeIntervalSince($0.date) } ?? 0
-            let down = old.flatMap { baseline in
+            let down = old.flatMap { baseline -> UInt64? in
                 guard baseline.reading.width == current.width else { return nil }
                 return CounterDelta.sampledDelta(
                     current: current.received,
@@ -72,8 +72,8 @@ public struct CounterSampler {
                     elapsed: elapsed,
                     maximumBytesPerSecond: maximumBytesPerSecond
                 )
-            } ?? 0
-            let up = old.flatMap { baseline in
+            } ?? UInt64(0)
+            let up = old.flatMap { baseline -> UInt64? in
                 guard baseline.reading.width == current.width else { return nil }
                 return CounterDelta.sampledDelta(
                     current: current.sent,
@@ -82,7 +82,7 @@ public struct CounterSampler {
                     elapsed: elapsed,
                     maximumBytesPerSecond: maximumBytesPerSecond
                 )
-            } ?? 0
+            } ?? UInt64(0)
             let divisor = elapsed.isFinite && elapsed > 0 ? elapsed : 1
             result[name] = CounterRate(
                 downBps: Double(down) / divisor,

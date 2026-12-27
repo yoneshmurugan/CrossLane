@@ -287,7 +287,7 @@ final class UDPFlowSession: @unchecked Sendable {
         finished = true
         let open = openContinuation
         openContinuation = nil
-        let current = remotes.values
+        let current = Array(remotes.values)
         remotes.removeAll()
         let batch = batchTask
         batchTask = nil

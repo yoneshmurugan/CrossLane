@@ -39,8 +39,9 @@ public final class Scheduler: @unchecked Sendable {
         normalizedConfig.version = Config.currentVersion
         self.config = normalizedConfig
         self.links = Dictionary(uniqueKeysWithValues: links.map { ($0.id, $0) })
-        for id in self.links.keys {
-            self.links[id]?.userEnabled = self.isEnabledByConfig(self.links[id]!.role)
+        let roles = self.links.mapValues { $0.role }
+        for (id, role) in roles {
+            self.links[id]?.userEnabled = self.isEnabledByConfig(role)
         }
     }
 
@@ -53,8 +54,9 @@ public final class Scheduler: @unchecked Sendable {
         let validated = try newValue.validated()
         lock.lock(); defer { lock.unlock() }
         config = validated
-        for id in links.keys {
-            links[id]?.userEnabled = isEnabledByConfig(links[id]!.role)
+        let roles = links.mapValues { $0.role }
+        for (id, role) in roles {
+            links[id]?.userEnabled = isEnabledByConfig(role)
         }
         stickiness.removeExpired(now: Date())
         appendEventLocked(kind: "config", detail: "Configuration updated")
@@ -66,7 +68,9 @@ public final class Scheduler: @unchecked Sendable {
         lock.lock(); defer { lock.unlock() }
         let incoming = Dictionary(uniqueKeysWithValues: updates.map { ($0.id, $0) })
 
-        for (id, var existing) in links {
+        // Iterate over a value-semantic snapshot while reconciling `links`.
+        let currentLinks = links
+        for (id, var existing) in currentLinks {
             if var updated = incoming[id] {
                 let wasUp = existing.isUp
                 updated.activeFlows = existing.activeFlows
@@ -263,7 +267,7 @@ public final class Scheduler: @unchecked Sendable {
 
     public func sample(now: Date = Date()) {
         lock.lock(); defer { lock.unlock() }
-        for id in links.keys { links[id]?.estimator.sample(now: now) }
+        for id in Array(links.keys) { links[id]?.estimator.sample(now: now) }
         stickiness.removeExpired(now: now)
     }
 
@@ -274,7 +278,7 @@ public final class Scheduler: @unchecked Sendable {
 
     public func stats(now: Date = Date()) -> ProxyStats {
         lock.lock(); defer { lock.unlock() }
-        for id in links.keys { links[id]?.estimator.sample(now: now) }
+        for id in Array(links.keys) { links[id]?.estimator.sample(now: now) }
         stickiness.removeExpired(now: now)
         let snapshots = orderedSnapshotsLocked()
         return ProxyStats(

@@ -89,7 +89,7 @@ def swift_delimiters(path: Path) -> None:
 
 
 def validate_object_types(text: str) -> None:
-    """Every object in a named section must declare that section's `isa`."""
+    """Validate section `isa` fields and required configuration dictionaries."""
     section: str | None = None
     object_line = 0
     object_body: list[str] = []
@@ -100,6 +100,9 @@ def validate_object_types(text: str) -> None:
         body = "\n".join(object_body)
         check(re.search(rf"\bisa\s*=\s*{re.escape(section)}\s*;", body) is not None,
               f"project.pbxproj:{object_line}: object does not declare isa = {section}")
+        if section == "XCBuildConfiguration":
+            check(re.search(r"\bbuildSettings\s*=\s*\{", body) is not None,
+                  f"project.pbxproj:{object_line}: build configuration is missing its buildSettings dictionary")
 
     for line_number, line in enumerate(text.splitlines(), start=1):
         begin = re.match(r"/\* Begin (\w+) section \*/", line)
@@ -172,7 +175,7 @@ def main() -> int:
         for error in ERRORS:
             print(f" - {error}", file=sys.stderr)
         return 1
-    print("Structural validation passed (XML, Swift delimiters, project object types/references, source membership).")
+    print("Structural validation passed (XML, Swift delimiters, project object types/build settings/references, source membership).")
     print("NOT run: Swift compilation, XCTest, codesigning, notarization, or on-Mac integration.")
     return 0
 
