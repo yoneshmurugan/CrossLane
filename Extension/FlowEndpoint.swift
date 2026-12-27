@@ -13,17 +13,29 @@ enum FlowEndpoint {
         // ambiguous for IPv6.  Names come directly from their associated value.
         let hostname: String
         switch host {
-        case let .name(value, _):
-            hostname = value
+        case let .name(value, interface):
+            hostname = Self.scopedHostname(value, interface: interface)
         case let .ipv4(value):
             hostname = String(describing: value)
         case let .ipv6(value):
-            hostname = String(describing: value)
+            hostname = Self.scopedHostname(String(describing: value), interface: value.interface)
         @unknown default:
             return nil
         }
         guard !hostname.isEmpty, port.rawValue > 0 else { return nil }
         return (hostname, port.rawValue)
+    }
+
+    private static func scopedHostname(_ base: String, interface: Network.NWInterface?) -> String {
+        guard let name = interface?.name, !name.isEmpty, !base.contains("%"),
+              let address = IPAddress(base), address.family == .ipv6 else {
+            return base
+        }
+        // Keep brackets valid if a framework description includes them.
+        if base.hasPrefix("["), base.hasSuffix("]") {
+            return String(base.dropLast()) + "%" + name + "]"
+        }
+        return base + "%" + name
     }
 
     static func context(
