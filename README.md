@@ -4,7 +4,7 @@ CrossLane is a native Swift/SwiftUI macOS menu-bar app and `NETransparentProxyPr
 
 ## Current verification status
 
-**This is an in-progress source scaffold, not yet a signed or runtime-validated release.** Local Linux project generation, structural and diff checks, Swift grammar parsing, and independent Xcode-project parsing do not type-check Swift. A user-reported Mac run at commit `013f164` on 2026-12-27 did complete `swift test` with **45 tests and 0 failures**. That run still reported an unnecessary-`try` warning and automatic-signing entitlement mismatches for both bundle IDs. The latest edits remove that warning and separate development from Developer ID entitlements; they still need a fresh Mac build and signing run.
+**This is an in-progress source scaffold, not yet a signed or runtime-validated release.** Local Linux project generation, structural and diff checks, Swift grammar parsing, and independent Xcode-project parsing do not type-check Swift. A user-reported Mac run at commit `013f164` on 2026-12-27 did complete `swift test` with **45 tests and 0 failures**. That run still reported an unnecessary-`try` warning and automatic-signing entitlement mismatches for both bundle IDs. The latest edits remove that warning and separate development from Developer ID entitlements; they still need a fresh Mac build and signing run. A subsequent Xcode build reached `App/BoostTest.swift` and exposed the `URLSession.AsyncBytes` element-type error (`UInt8` has no `count`); the bounded byte-accounting correction also awaits Mac compilation.
 
 Extension activation, real interface binding, exclusion bypass, TCP/UDP proxy lifecycle, throughput, resource use, sleep/wake behavior, Developer ID signing, and notarization remain unverified.
 

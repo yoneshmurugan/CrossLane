@@ -167,19 +167,30 @@ actor BoostTestRunner {
                         guard let http = response as? HTTPURLResponse, http.statusCode == 200 else {
                             throw BoostTestError.invalidResponse
                         }
+                        // URLSession.AsyncBytes yields UInt8 values, not Data
+                        // chunks. Check every byte against the flow limit, but
+                        // take the shared accounting locks in bounded batches.
+                        let accountingBatchBytes = 64 * 1024
                         var received = 0
-                        for try await chunk in bytes {
-                            // Check every received chunk, rather than merely
-                            // checking the requested size before the download.
-                            try budget.consume(chunk.count)
-                            guard chunk.count <= bytesPerFlow - received else {
+                        var pendingAccounting = 0
+                        for try await _ in bytes {
+                            guard received < bytesPerFlow else {
                                 throw BoostTestError.invalidResponse
                             }
-                            received += chunk.count
-                            box.add(chunk.count)
+                            received += 1
+                            pendingAccounting += 1
+                            if pendingAccounting == accountingBatchBytes {
+                                try budget.consume(pendingAccounting)
+                                box.add(pendingAccounting)
+                                pendingAccounting = 0
+                            }
                         }
                         guard received == bytesPerFlow else {
                             throw BoostTestError.invalidResponse
+                        }
+                        if pendingAccounting > 0 {
+                            try budget.consume(pendingAccounting)
+                            box.add(pendingAccounting)
                         }
                     }
                 }
