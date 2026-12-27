@@ -87,7 +87,7 @@ actor ProxyController {
     func removeConfiguration() async throws {
         guard let manager else { throw ProxyControllerError.notConfigured }
         manager.connection.stopVPNTunnel()
-        _ = try await awaitProvider { (completion: @Sendable (Result<Void, Error>) -> Void) in
+        let _: Void = try await awaitProvider { completion in
             manager.removeFromPreferences { error in
                 if let error { completion(.failure(error)) }
                 else { completion(.success(Void())) }
@@ -122,7 +122,7 @@ actor ProxyController {
         manager.protocolConfiguration = tunnel
         manager.localizedDescription = "CrossLane"
         manager.isEnabled = true
-        _ = try await awaitProvider { (completion: @Sendable (Result<Void, Error>) -> Void) in
+        let _: Void = try await awaitProvider { completion in
             manager.saveToPreferences { error in
                 if let error { completion(.failure(error)) }
                 else { completion(.success(Void())) }
@@ -131,7 +131,7 @@ actor ProxyController {
     }
 
     private func load(_ manager: NETransparentProxyManager) async throws {
-        _ = try await awaitProvider { (completion: @Sendable (Result<Void, Error>) -> Void) in
+        let _: Void = try await awaitProvider { completion in
             manager.loadFromPreferences { error in
                 if let error { completion(.failure(error)) }
                 else { completion(.success(Void())) }

@@ -10,7 +10,7 @@ private enum CallbackTestError: Error, Equatable {
 final class CallbackBridgeTests: XCTestCase {
     func testImmediateResultWinsAndDuplicateCallbackIsIgnored() async throws {
         let calls = LockedBox(0)
-        let value = try await withCallbackTimeout<Int>(seconds: 1) { completion in
+        let value: Int = try await withCallbackTimeout(seconds: 1) { completion in
             calls.update { $0 += 1 }
             completion(.success(7))
             completion(.success(8))
@@ -21,7 +21,7 @@ final class CallbackBridgeTests: XCTestCase {
 
     func testSynchronousRegistrationErrorIsPreserved() async {
         do {
-            _ = try await withCallbackTimeout<Int>(seconds: 1) { _ in
+            let _: Int = try await withCallbackTimeout(seconds: 1) { _ in
                 throw CallbackTestError.registrationFailed
             }
             XCTFail("Expected the registration error")
@@ -35,7 +35,7 @@ final class CallbackBridgeTests: XCTestCase {
     func testTimeoutReleasesWaiterAndLateCallbacksAreIgnored() async {
         let saved = LockedBox<IntCompletion?>(nil)
         do {
-            _ = try await withCallbackTimeout<Int>(seconds: 0.05) { completion in
+            let _: Int = try await withCallbackTimeout(seconds: 0.05) { completion in
                 saved.update { $0 = completion }
             }
             XCTFail("Expected a timeout")
@@ -54,7 +54,7 @@ final class CallbackBridgeTests: XCTestCase {
     func testInvalidTimeoutsAreRejectedBeforeConversion() async {
         for value in [0.0, -1.0, Double.infinity, Double.nan, 3_601.0] {
             do {
-                _ = try await withCallbackTimeout<Int>(seconds: value) { completion in
+                let _: Int = try await withCallbackTimeout(seconds: value) { completion in
                     completion(.success(1))
                 }
                 XCTFail("Accepted invalid callback timeout \(value)")
@@ -66,10 +66,11 @@ final class CallbackBridgeTests: XCTestCase {
         let started = LockedBox(false)
         let saved = LockedBox<IntCompletion?>(nil)
         let task = Task { () -> Int in
-            try await withCallbackTimeout<Int>(seconds: 60) { completion in
+            let value: Int = try await withCallbackTimeout(seconds: 60) { completion in
                 saved.update { $0 = completion }
                 started.update { $0 = true }
             }
+            return value
         }
         let deadline = Date().addingTimeInterval(1)
         while !started.read() && Date() < deadline {
