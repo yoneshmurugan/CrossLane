@@ -1,0 +1,411 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 56;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		21AC648849E9C82641C87048 /* App-build-AppModel.swift */ = {isa = PBXBuildFile; fileRef = D0554973CC72707A9489DAF2 /* AppModel.swift */; };
+		0243E25F9B1996940F1BF3F9 /* App-build-BoostTest.swift */ = {isa = PBXBuildFile; fileRef = 4888C378FE0F8C6862C70D74 /* BoostTest.swift */; };
+		48E5FD75E21A4C3EA7022D29 /* App-build-CrosslaneApp.swift */ = {isa = PBXBuildFile; fileRef = 98F3082D60BE9726A1CE237F /* CrosslaneApp.swift */; };
+		75D3D9F46FCA40E5D372F2BF /* App-build-LinkNotifier.swift */ = {isa = PBXBuildFile; fileRef = 8AEC876C51645CAD9DE5F715 /* LinkNotifier.swift */; };
+		CBF44CA2E2C1DCBD793AE601 /* App-build-ProxyController.swift */ = {isa = PBXBuildFile; fileRef = A689583CA8F1CB6550376CF1 /* ProxyController.swift */; };
+		2254597B5695A7C6D684F945 /* App-build-StatsSampler.swift */ = {isa = PBXBuildFile; fileRef = 985EAC57E1D0CF5432A32DC6 /* StatsSampler.swift */; };
+		E4377BD58C5EB2861572C2C1 /* App-build-SystemExtensionController.swift */ = {isa = PBXBuildFile; fileRef = 87C1293618B02EF332780CC9 /* SystemExtensionController.swift */; };
+		38F405A78E1F270D0E530A0B /* App-build-Views.swift */ = {isa = PBXBuildFile; fileRef = A560CA32B94A42D3B371EF0E /* Views.swift */; };
+		D0685409EBDC9B0C3C5C586F /* Extension-build-FlowAdapters.swift */ = {isa = PBXBuildFile; fileRef = 9E0E96D918C8A64F5C9494CC /* FlowAdapters.swift */; };
+		2F7E5365BF3E0951A27A830B /* Extension-build-FlowEndpoint.swift */ = {isa = PBXBuildFile; fileRef = B6B65C9E9B47E0BC96C089C8 /* FlowEndpoint.swift */; };
+		5786C6065910B5CE05013453 /* Extension-build-ProxyProvider.swift */ = {isa = PBXBuildFile; fileRef = C9EC0B7E313EF142BB491EF8 /* ProxyProvider.swift */; };
+		B94818C6024608049CE56AB8 /* Extension-build-TCPFlowSession.swift */ = {isa = PBXBuildFile; fileRef = 3CB552B35AA89122E57ED158 /* TCPFlowSession.swift */; };
+		FFB759CE8FEB73D3B43A6F76 /* Extension-build-UDPFlowSession.swift */ = {isa = PBXBuildFile; fileRef = 30F5C7E59FC1E5EF05214027 /* UDPFlowSession.swift */; };
+		92622AA79A6F09604DDE26CD /* Extension-build-main.swift */ = {isa = PBXBuildFile; fileRef = F50B04BA5E7380B052996511 /* main.swift */; };
+		1474B2D3FBABCB962CE853D8 /* App-framework-AppKit */ = {isa = PBXBuildFile; fileRef = 5290DCD3F224FFA48D470C5A /* AppKit.framework */; };
+		FB1CA4E2CC7E27DD66053510 /* App-framework-SwiftUI */ = {isa = PBXBuildFile; fileRef = 98AC09B6293092C42462EC03 /* SwiftUI.framework */; };
+		C7FA162A3B307EEAC6628659 /* App-framework-Combine */ = {isa = PBXBuildFile; fileRef = D029D7574283D23615C4DC7C /* Combine.framework */; };
+		619FA668EF1EB2099613C0CF /* App-framework-Network */ = {isa = PBXBuildFile; fileRef = 3D6745ED7C07B47AA019E839 /* Network.framework */; };
+		75248D3FF7B1F60CB4036AE8 /* App-framework-NetworkExtension */ = {isa = PBXBuildFile; fileRef = 29726E3924A645A2DE660EA5 /* NetworkExtension.framework */; };
+		0ECD7E88FF358CD47298D828 /* App-framework-SystemExtensions */ = {isa = PBXBuildFile; fileRef = 393BF7ED87D5DC585172CC3C /* SystemExtensions.framework */; };
+		4F7A0A40BF843A5456060339 /* App-framework-ServiceManagement */ = {isa = PBXBuildFile; fileRef = 58ACC8B2A1466F097D519665 /* ServiceManagement.framework */; };
+		EF5663AADDBF532C5CFC136E /* App-framework-UserNotifications */ = {isa = PBXBuildFile; fileRef = 77C16319B343332D5ADF6723 /* UserNotifications.framework */; };
+		C6E1310A7F3C89BE90E2AC17 /* App-framework-SystemConfiguration */ = {isa = PBXBuildFile; fileRef = 924CBD5CAAAC411022505419 /* SystemConfiguration.framework */; };
+		1756FBA52F8DA397190CC3B6 /* Extension-framework-Network */ = {isa = PBXBuildFile; fileRef = 3D6745ED7C07B47AA019E839 /* Network.framework */; };
+		7E65F154A62727E9FB21E2C5 /* Extension-framework-NetworkExtension */ = {isa = PBXBuildFile; fileRef = 29726E3924A645A2DE660EA5 /* NetworkExtension.framework */; };
+		4AE52A6CE0DAC883CBB064B9 /* Extension-framework-SystemConfiguration */ = {isa = PBXBuildFile; fileRef = 924CBD5CAAAC411022505419 /* SystemConfiguration.framework */; };
+		8BB26C85E0525BC650340650 /* App-package-build */ = {isa = PBXBuildFile; productRef = 07152212106648C576ACE3F1 /* CrosslaneCore */; };
+		5871F7CF84A071053478FF4E /* Extension-package-build */ = {isa = PBXBuildFile; productRef = 7F1CDE461E1EE98C1C8D9042 /* CrosslaneCore */; };
+		C454C3F2FF5343EDCC93CCDB /* App-embed-proxy */ = {isa = PBXBuildFile; fileRef = 19A31C2EC1FC6E40ECFC39C3 /* CrosslaneProxy.systemextension */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		A5DB6852071DC98CD83B1F12 /* proxy-app-to-extension */ = {isa = PBXContainerItemProxy; containerPortal = C58B330BAC2664467A14B055; proxyType = 1; remoteGlobalID = 9A214DE87F7ADCDC68A3811A; remoteInfo = CrosslaneProxy; };
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		57258E9B3D17B0D5BE8B4566 /* phase-app-embed */ = {isa = PBXCopyFilesBuildPhase; buildActionMask = 2147483647; dstPath = "$(SYSTEM_EXTENSIONS_FOLDER_PATH)"; dstSubfolderSpec = 16; files = (
+				C454C3F2FF5343EDCC93CCDB /* CrosslaneProxy.systemextension in Embed System Extensions */,
+			); name = "Embed System Extensions"; runOnlyForDeploymentPostprocessing = 0; };
+/* End PBXCopyFilesBuildPhase section */
+
+/* Begin PBXFileReference section */
+		D0554973CC72707A9489DAF2 /* App-file-AppModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppModel.swift; sourceTree = "<group>"; };
+		4888C378FE0F8C6862C70D74 /* App-file-BoostTest.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BoostTest.swift; sourceTree = "<group>"; };
+		98F3082D60BE9726A1CE237F /* App-file-CrosslaneApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CrosslaneApp.swift; sourceTree = "<group>"; };
+		8AEC876C51645CAD9DE5F715 /* App-file-LinkNotifier.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LinkNotifier.swift; sourceTree = "<group>"; };
+		A689583CA8F1CB6550376CF1 /* App-file-ProxyController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProxyController.swift; sourceTree = "<group>"; };
+		985EAC57E1D0CF5432A32DC6 /* App-file-StatsSampler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatsSampler.swift; sourceTree = "<group>"; };
+		87C1293618B02EF332780CC9 /* App-file-SystemExtensionController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SystemExtensionController.swift; sourceTree = "<group>"; };
+		A560CA32B94A42D3B371EF0E /* App-file-Views.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Views.swift; sourceTree = "<group>"; };
+		9E0E96D918C8A64F5C9494CC /* Extension-file-FlowAdapters.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FlowAdapters.swift; sourceTree = "<group>"; };
+		B6B65C9E9B47E0BC96C089C8 /* Extension-file-FlowEndpoint.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FlowEndpoint.swift; sourceTree = "<group>"; };
+		C9EC0B7E313EF142BB491EF8 /* Extension-file-ProxyProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProxyProvider.swift; sourceTree = "<group>"; };
+		3CB552B35AA89122E57ED158 /* Extension-file-TCPFlowSession.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TCPFlowSession.swift; sourceTree = "<group>"; };
+		30F5C7E59FC1E5EF05214027 /* Extension-file-UDPFlowSession.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UDPFlowSession.swift; sourceTree = "<group>"; };
+		F50B04BA5E7380B052996511 /* Extension-file-main.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = main.swift; sourceTree = "<group>"; };
+		DD78DBA428DF3945D4F7E7FA /* App-file-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text; path = Info.plist; sourceTree = "<group>"; };
+		0F5F7396EFA6B402026BAB60 /* App-file-Crosslane.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text; path = Crosslane.entitlements; sourceTree = "<group>"; };
+		0BEE50CAA3EE4C3B2C08A4BC /* Extension-file-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text; path = Info.plist; sourceTree = "<group>"; };
+		791B2E50B96CAE64D4F37BD3 /* Extension-file-CrosslaneProxy.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text; path = CrosslaneProxy.entitlements; sourceTree = "<group>"; };
+		3BB30001EE1EA827ACD26678 /* Package.swift */ = {isa = PBXFileReference; lastKnownFileType = text.script.swift; path = Package.swift; sourceTree = "<group>"; };
+		EB0479B114E97560F536B461 /* product-app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Crosslane.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		19A31C2EC1FC6E40ECFC39C3 /* product-proxy */ = {isa = PBXFileReference; explicitFileType = "wrapper.system-extension"; includeInIndex = 0; path = CrosslaneProxy.systemextension; sourceTree = BUILT_PRODUCTS_DIR; };
+		5290DCD3F224FFA48D470C5A /* framework-AppKit */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = AppKit.framework; path = System/Library/Frameworks/AppKit.framework; sourceTree = SDKROOT; };
+		D029D7574283D23615C4DC7C /* framework-Combine */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Combine.framework; path = System/Library/Frameworks/Combine.framework; sourceTree = SDKROOT; };
+		3D6745ED7C07B47AA019E839 /* framework-Network */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Network.framework; path = System/Library/Frameworks/Network.framework; sourceTree = SDKROOT; };
+		29726E3924A645A2DE660EA5 /* framework-NetworkExtension */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = NetworkExtension.framework; path = System/Library/Frameworks/NetworkExtension.framework; sourceTree = SDKROOT; };
+		58ACC8B2A1466F097D519665 /* framework-ServiceManagement */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = ServiceManagement.framework; path = System/Library/Frameworks/ServiceManagement.framework; sourceTree = SDKROOT; };
+		98AC09B6293092C42462EC03 /* framework-SwiftUI */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = SwiftUI.framework; path = System/Library/Frameworks/SwiftUI.framework; sourceTree = SDKROOT; };
+		924CBD5CAAAC411022505419 /* framework-SystemConfiguration */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = SystemConfiguration.framework; path = System/Library/Frameworks/SystemConfiguration.framework; sourceTree = SDKROOT; };
+		393BF7ED87D5DC585172CC3C /* framework-SystemExtensions */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = SystemExtensions.framework; path = System/Library/Frameworks/SystemExtensions.framework; sourceTree = SDKROOT; };
+		77C16319B343332D5ADF6723 /* framework-UserNotifications */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = UserNotifications.framework; path = System/Library/Frameworks/UserNotifications.framework; sourceTree = SDKROOT; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		A006801BC8E2E06304C4D604 /* phase-app-frameworks */ = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (
+				1474B2D3FBABCB962CE853D8 /* linked */,
+				FB1CA4E2CC7E27DD66053510 /* linked */,
+				C7FA162A3B307EEAC6628659 /* linked */,
+				619FA668EF1EB2099613C0CF /* linked */,
+				75248D3FF7B1F60CB4036AE8 /* linked */,
+				0ECD7E88FF358CD47298D828 /* linked */,
+				4F7A0A40BF843A5456060339 /* linked */,
+				EF5663AADDBF532C5CFC136E /* linked */,
+				C6E1310A7F3C89BE90E2AC17 /* linked */,
+				8BB26C85E0525BC650340650 /* linked */,
+			); runOnlyForDeploymentPostprocessing = 0; };
+		97E46FD40DFEF287001C0B9A /* phase-extension-frameworks */ = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (
+				1756FBA52F8DA397190CC3B6 /* linked */,
+				7E65F154A62727E9FB21E2C5 /* linked */,
+				4AE52A6CE0DAC883CBB064B9 /* linked */,
+				5871F7CF84A071053478FF4E /* linked */,
+			); runOnlyForDeploymentPostprocessing = 0; };
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		0E37D3EF9B58E496FF4E60A8 /* group-app */ = {isa = PBXGroup; children = (
+				D0554973CC72707A9489DAF2 /* AppModel.swift */,
+				4888C378FE0F8C6862C70D74 /* BoostTest.swift */,
+				98F3082D60BE9726A1CE237F /* CrosslaneApp.swift */,
+				8AEC876C51645CAD9DE5F715 /* LinkNotifier.swift */,
+				A689583CA8F1CB6550376CF1 /* ProxyController.swift */,
+				985EAC57E1D0CF5432A32DC6 /* StatsSampler.swift */,
+				87C1293618B02EF332780CC9 /* SystemExtensionController.swift */,
+				A560CA32B94A42D3B371EF0E /* Views.swift */,
+				DD78DBA428DF3945D4F7E7FA /* Info.plist */,
+				0F5F7396EFA6B402026BAB60 /* Crosslane.entitlements */,
+			); path = App; sourceTree = "<group>"; };
+		7D8295E1EF8248D80B962A93 /* group-extension */ = {isa = PBXGroup; children = (
+				9E0E96D918C8A64F5C9494CC /* FlowAdapters.swift */,
+				B6B65C9E9B47E0BC96C089C8 /* FlowEndpoint.swift */,
+				C9EC0B7E313EF142BB491EF8 /* ProxyProvider.swift */,
+				3CB552B35AA89122E57ED158 /* TCPFlowSession.swift */,
+				30F5C7E59FC1E5EF05214027 /* UDPFlowSession.swift */,
+				F50B04BA5E7380B052996511 /* main.swift */,
+				0BEE50CAA3EE4C3B2C08A4BC /* Info.plist */,
+				791B2E50B96CAE64D4F37BD3 /* CrosslaneProxy.entitlements */,
+			); path = Extension; sourceTree = "<group>"; };
+		CE8D4625B0BDCE12DBB4E778 /* group-frameworks */ = {isa = PBXGroup; children = (
+				5290DCD3F224FFA48D470C5A /* AppKit.framework */,
+				D029D7574283D23615C4DC7C /* Combine.framework */,
+				3D6745ED7C07B47AA019E839 /* Network.framework */,
+				29726E3924A645A2DE660EA5 /* NetworkExtension.framework */,
+				58ACC8B2A1466F097D519665 /* ServiceManagement.framework */,
+				98AC09B6293092C42462EC03 /* SwiftUI.framework */,
+				924CBD5CAAAC411022505419 /* SystemConfiguration.framework */,
+				393BF7ED87D5DC585172CC3C /* SystemExtensions.framework */,
+				77C16319B343332D5ADF6723 /* UserNotifications.framework */,
+			); name = Frameworks; sourceTree = "<group>"; };
+		5F3499C22706319DB1E2C021 /* group-products */ = {isa = PBXGroup; children = (
+				EB0479B114E97560F536B461 /* Crosslane.app */,
+				19A31C2EC1FC6E40ECFC39C3 /* CrosslaneProxy.systemextension */,
+			); name = Products; sourceTree = "<group>"; };
+		AF344E30F3A8D573FB4F5451 /* group-main */ = {isa = PBXGroup; children = (
+				0E37D3EF9B58E496FF4E60A8 /* App */,
+				7D8295E1EF8248D80B962A93 /* Extension */,
+				CE8D4625B0BDCE12DBB4E778 /* Frameworks */,
+				3BB30001EE1EA827ACD26678 /* Package.swift */,
+				5F3499C22706319DB1E2C021 /* Products */,
+			); sourceTree = "<group>"; };
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		29726A031D741D9A1CEA7C54 /* target-app */ = {isa = PBXNativeTarget;
+			buildConfigurationList = 5FF9053122498A27A8BC03A4 /* Build configuration list for PBXNativeTarget "Crosslane" */;
+			buildPhases = (
+				2AA9D22D76FBE81D8355E661 /* Sources */,
+				A006801BC8E2E06304C4D604 /* Frameworks */,
+				0F373968F4713CF64C7131DC /* Resources */,
+				57258E9B3D17B0D5BE8B4566 /* Embed System Extensions */,
+			);
+			buildRules = ();
+			dependencies = (
+				B11567EE3B13366B7F9C61CD /* PBXTargetDependency */,
+			);
+			name = Crosslane;
+			packageProductDependencies = (
+				07152212106648C576ACE3F1 /* CrosslaneCore */,
+			);
+			productName = Crosslane;
+			productReference = EB0479B114E97560F536B461 /* Crosslane.app */;
+			productType = "com.apple.product-type.application";
+		};
+		9A214DE87F7ADCDC68A3811A /* target-extension */ = {isa = PBXNativeTarget;
+			buildConfigurationList = 212500F0F06D86C6AE38D4B2 /* Build configuration list for PBXNativeTarget "CrosslaneProxy" */;
+			buildPhases = (
+				55EC5733E51A08B7F1434725 /* Sources */,
+				97E46FD40DFEF287001C0B9A /* Frameworks */,
+				09D6F03044EE10161645A2AE /* Resources */,
+			);
+			buildRules = ();
+			dependencies = ();
+			name = CrosslaneProxy;
+			packageProductDependencies = (
+				7F1CDE461E1EE98C1C8D9042 /* CrosslaneCore */,
+			);
+			productName = CrosslaneProxy;
+			productReference = 19A31C2EC1FC6E40ECFC39C3 /* CrosslaneProxy.systemextension */;
+			productType = "com.apple.product-type.system-extension";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		C58B330BAC2664467A14B055 /* project */ = {isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastSwiftMigration = 1600;
+				LastUpgradeCheck = 1600;
+				TargetAttributes = {
+					29726A031D741D9A1CEA7C54 = {CreatedOnToolsVersion = 16.0; };
+					9A214DE87F7ADCDC68A3811A = {CreatedOnToolsVersion = 16.0; };
+				};
+			};
+			buildConfigurationList = 38A3BDE1C97FD6BEE22E0882 /* Build configuration list for PBXProject "Crosslane" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (en, Base,);
+			mainGroup = AF344E30F3A8D573FB4F5451;
+			packageReferences = (
+				1B92EB173801F7499F0DE481 /* CrossLane */,
+			);
+			productRefGroup = 5F3499C22706319DB1E2C021 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				29726A031D741D9A1CEA7C54 /* Crosslane */,
+				9A214DE87F7ADCDC68A3811A /* CrosslaneProxy */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		0F373968F4713CF64C7131DC /* phase-app-resources */ = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		09D6F03044EE10161645A2AE /* phase-extension-resources */ = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		2AA9D22D76FBE81D8355E661 /* phase-app-sources */ = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (
+				21AC648849E9C82641C87048 /* AppModel.swift in Sources */,
+				0243E25F9B1996940F1BF3F9 /* BoostTest.swift in Sources */,
+				48E5FD75E21A4C3EA7022D29 /* CrosslaneApp.swift in Sources */,
+				75D3D9F46FCA40E5D372F2BF /* LinkNotifier.swift in Sources */,
+				CBF44CA2E2C1DCBD793AE601 /* ProxyController.swift in Sources */,
+				2254597B5695A7C6D684F945 /* StatsSampler.swift in Sources */,
+				E4377BD58C5EB2861572C2C1 /* SystemExtensionController.swift in Sources */,
+				38F405A78E1F270D0E530A0B /* Views.swift in Sources */,
+			); runOnlyForDeploymentPostprocessing = 0; };
+		55EC5733E51A08B7F1434725 /* phase-extension-sources */ = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (
+				D0685409EBDC9B0C3C5C586F /* FlowAdapters.swift in Sources */,
+				2F7E5365BF3E0951A27A830B /* FlowEndpoint.swift in Sources */,
+				5786C6065910B5CE05013453 /* ProxyProvider.swift in Sources */,
+				B94818C6024608049CE56AB8 /* TCPFlowSession.swift in Sources */,
+				FFB759CE8FEB73D3B43A6F76 /* UDPFlowSession.swift in Sources */,
+				92622AA79A6F09604DDE26CD /* main.swift in Sources */,
+			); runOnlyForDeploymentPostprocessing = 0; };
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		B11567EE3B13366B7F9C61CD /* dependency-app-extension */ = {isa = PBXTargetDependency; target = 9A214DE87F7ADCDC68A3811A; targetProxy = A5DB6852071DC98CD83B1F12; };
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		33FE88D11120310098EF0B8C /* project-Debug */ = {isa = XCBuildConfiguration;
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = ("DEBUG=1", "$(inherited)");
+				ONLY_ACTIVE_ARCH = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = -Onone;
+				SWIFT_STRICT_CONCURRENCY = minimal;
+				SWIFT_VERSION = 5.0;
+				name = Debug;
+			};
+		0CB4D5C844710B8A0C9A1727 /* App-Debug */ = {isa = XCBuildConfiguration;
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CODE_SIGN_ENTITLEMENTS = App/Crosslane.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				COMBINE_HIDPI_IMAGES = YES;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_HARDENED_RUNTIME = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = App/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = ("$(inherited)", "@executable_path/../Frameworks");
+				MACOSX_DEPLOYMENT_TARGET = 15.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.yonesh.crosslane;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
+				SUPPORTED_PLATFORMS = macosx;
+				SWIFT_STRICT_CONCURRENCY = minimal;
+				SWIFT_VERSION = 5.0;
+				name = Debug;
+			};
+		BF38FDFE903DFC8970A2FDFF /* Extension-Debug */ = {isa = XCBuildConfiguration;
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CODE_SIGN_ENTITLEMENTS = Extension/CrosslaneProxy.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				COMBINE_HIDPI_IMAGES = YES;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_HARDENED_RUNTIME = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = Extension/Info.plist;
+				MACOSX_DEPLOYMENT_TARGET = 15.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.yonesh.crosslane.proxy;
+				PRODUCT_BUNDLE_PACKAGE_TYPE = "XPC!";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = macosx;
+				SWIFT_STRICT_CONCURRENCY = minimal;
+				SWIFT_VERSION = 5.0;
+				name = Debug;
+			};
+		7D7DD98AEFFAD032EBD3C2A6 /* project-Release */ = {isa = XCBuildConfiguration;
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_TESTABILITY = NO;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_OPTIMIZATION_LEVEL = s;
+				GCC_PREPROCESSOR_DEFINITIONS = "$(inherited)";
+				ONLY_ACTIVE_ARCH = NO;
+				SWIFT_OPTIMIZATION_LEVEL = -O;
+				SWIFT_STRICT_CONCURRENCY = minimal;
+				SWIFT_VERSION = 5.0;
+				name = Release;
+			};
+		9B48C997093B65A45C171A11 /* App-Release */ = {isa = XCBuildConfiguration;
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CODE_SIGN_ENTITLEMENTS = App/Crosslane.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				COMBINE_HIDPI_IMAGES = YES;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_HARDENED_RUNTIME = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = App/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = ("$(inherited)", "@executable_path/../Frameworks");
+				MACOSX_DEPLOYMENT_TARGET = 15.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.yonesh.crosslane;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
+				SUPPORTED_PLATFORMS = macosx;
+				SWIFT_STRICT_CONCURRENCY = minimal;
+				SWIFT_VERSION = 5.0;
+				name = Release;
+			};
+		A6CFEA88A95E20D4B0E52DBC /* Extension-Release */ = {isa = XCBuildConfiguration;
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CODE_SIGN_ENTITLEMENTS = Extension/CrosslaneProxy.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				COMBINE_HIDPI_IMAGES = YES;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_HARDENED_RUNTIME = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = Extension/Info.plist;
+				MACOSX_DEPLOYMENT_TARGET = 15.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.yonesh.crosslane.proxy;
+				PRODUCT_BUNDLE_PACKAGE_TYPE = "XPC!";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = macosx;
+				SWIFT_STRICT_CONCURRENCY = minimal;
+				SWIFT_VERSION = 5.0;
+				name = Release;
+			};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		38A3BDE1C97FD6BEE22E0882 /* config-list-project */ = {isa = XCConfigurationList; buildConfigurations = (
+				33FE88D11120310098EF0B8C /* Debug */,
+				7D7DD98AEFFAD032EBD3C2A6 /* Release */,
+			); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+		5FF9053122498A27A8BC03A4 /* config-list-App */ = {isa = XCConfigurationList; buildConfigurations = (
+				0CB4D5C844710B8A0C9A1727 /* Debug */,
+				9B48C997093B65A45C171A11 /* Release */,
+			); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+		212500F0F06D86C6AE38D4B2 /* config-list-Extension */ = {isa = XCConfigurationList; buildConfigurations = (
+				BF38FDFE903DFC8970A2FDFF /* Debug */,
+				A6CFEA88A95E20D4B0E52DBC /* Release */,
+			); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+/* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		1B92EB173801F7499F0DE481 /* package-root */ = {isa = XCLocalSwiftPackageReference; relativePath = "./"; };
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		07152212106648C576ACE3F1 /* App-package-product */ = {isa = XCSwiftPackageProductDependency; package = 1B92EB173801F7499F0DE481 /* CrossLane */; productName = CrosslaneCore; };
+		7F1CDE461E1EE98C1C8D9042 /* Extension-package-product */ = {isa = XCSwiftPackageProductDependency; package = 1B92EB173801F7499F0DE481 /* CrossLane */; productName = CrosslaneCore; };
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = C58B330BAC2664467A14B055 /* Project object */;
+}

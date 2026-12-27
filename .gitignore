@@ -1,0 +1,21 @@
+# Swift / Xcode
+.cache/
+.build/
+.swiftpm/
+DerivedData/
+build/
+*.xcuserstate
+xcuserdata/
+**/xcuserdata/
+*.log
+__pycache__/
+*.pyc
+
+# Local verification output and private machine details
+Docs/env.local.md
+Docs/testlog.local.md
+*.dmg
+*.zip
+
+# OS noise
+.DS_Store
